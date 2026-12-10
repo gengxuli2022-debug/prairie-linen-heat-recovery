@@ -410,7 +410,7 @@ html.paused{scroll-behavior:auto}
       </header>
       <figure class="capital-figure">
         <figcaption><span>Project budget ceiling</span><strong>$270,000</strong></figcaption>
-        <svg class="capital-drawing" viewBox="0 0 552 134" role="img" aria-label="Two of 27 equal budget segments represent the pilot request. The remaining 25 require a separate approval.">
+        <svg class="capital-drawing" viewBox="-53 -67 605 195" role="img" aria-label="Two of 27 equal budget segments represent the pilot request. The remaining 25 require a separate approval.">
 <defs>
 <linearGradient id="budget-cash-top" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#a3fff0"/><stop offset="1" stop-color="#5db5aa"/></linearGradient>
 <linearGradient id="budget-cash-end" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#d2fff5"/><stop offset="1" stop-color="#53cbb6"/></linearGradient>
@@ -419,14 +419,14 @@ html.paused{scroll-behavior:auto}
 <linearGradient id="budget-hold-end" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#a8c0c8"/><stop offset="1" stop-color="#667e89"/></linearGradient>
 <linearGradient id="budget-hold-front" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#425862"/><stop offset="1" stop-color="#263b45"/></linearGradient>
 </defs>
-<path d="M14 105 H493 L543 72" fill="none" stroke="#b4d6db" stroke-opacity=".15" stroke-dasharray="2 5"/>
-<g data-budget-segment="1" data-budget-use="cash">
+<path d="M-31 105 H493 L543 72" fill="none" stroke="#b4d6db" stroke-opacity=".15" stroke-dasharray="2 5"/>
+<g data-budget-segment="1" data-budget-use="cash" transform="translate(-40 0)">
 <polygon points="24.0,64.0 62.0,37.0 62.0,76.0 24.0,103.0" fill="url(#budget-cash-end)"/>
 <polygon points="10.0,64.0 24.0,64.0 24.0,103.0 10.0,103.0" fill="url(#budget-cash-front)"/>
 <polygon points="10.0,64.0 48.0,37.0 62.0,37.0 24.0,64.0" fill="url(#budget-cash-top)"/>
 <path d="M10.0,103.0 V64 l38,-27 h14 M10.0,64.0 h14" fill="none" stroke="#a5fff3" stroke-opacity=".69" stroke-width=".65"/>
 </g>
-<g data-budget-segment="2" data-budget-use="cash">
+<g data-budget-segment="2" data-budget-use="cash" transform="translate(-40 0)">
 <polygon points="41.7,64.0 79.7,37.0 79.7,76.0 41.7,103.0" fill="url(#budget-cash-end)"/>
 <polygon points="27.7,64.0 41.7,64.0 41.7,103.0 27.7,103.0" fill="url(#budget-cash-front)"/>
 <polygon points="27.7,64.0 65.7,37.0 79.7,37.0 41.7,64.0" fill="url(#budget-cash-top)"/>
@@ -582,7 +582,12 @@ html.paused{scroll-behavior:auto}
 <polygon points="492.2,64.0 530.2,37.0 544.2,37.0 506.2,64.0" fill="url(#budget-hold-top)"/>
 <path d="M492.2,103.0 V64 l38,-27 h14 M492.2,64.0 h14" fill="none" stroke="#b3ccd2" stroke-opacity=".69" stroke-width=".65"/>
 </g>
-<g fill="none" stroke-width="1"><path d="M10 111 v4 H41.7 v-4" stroke="#95eadd" stroke-opacity=".8"/><path d="M67.4 111 v4 H506.2 v-4" stroke="#93afb9" stroke-opacity=".49"/></g>
+<g fill="none" stroke-width="1"><path d="M-30 111 v4 H1.7 v-4" stroke="#95eadd" stroke-opacity=".8"/><path d="M67.4 111 v4 H506.2 v-4" stroke="#93afb9" stroke-opacity=".49"/></g>
+<g class="budget-pilot-callout" aria-hidden="true" pointer-events="none">
+  <path d="M43 34 L63 15 H76" fill="none" stroke="#8cdece" stroke-width="1.5"/>
+  <circle cx="43" cy="34" r="2.2" fill="#a7f6e7"/>
+  <text x="84" y="23" fill="#a7f6e7" font-family="inherit" font-size="27" font-weight="550" letter-spacing="-.7">$20,000 pilot</text>
+</g>
 </svg>
         <div class="capital-key"><span><i class="capital-dot pilot-dot"></i>Pilot request <b>$20,000</b></span><span><i class="capital-dot held-dot"></i>Held for installation <b>$250,000</b></span></div>
         <div class="capital-caption">
@@ -5060,7 +5065,11 @@ void main() {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const translate = (x, y) => 'translate(' + x + 'px,' + y + 'px)';
     const locked = () => reduced.matches || document.documentElement.classList.contains('paused');
-    const duration = 2200;
+    // Allow time to read the total, watch the extraction, then read the isolated amount.
+    const duration = 8400;
+    const restX = -40;
+    const lift = -58;
+    const callout = svg.querySelector('.budget-pilot-callout');
     const activeEffects = [];
     let state = 'ready';
     let played = false;
@@ -5076,6 +5085,7 @@ void main() {
     function prepare() {
       state = 'ready';
       if (brackets) brackets.style.opacity='0';
+      if (callout) callout.style.opacity='0';
       for (const group of pilot) group.style.transform = translate(closeGap, 0);
       for (const paint of linkedPaint) paint.node.style[paint.property] = paint.start;
       renderControls();
@@ -5085,6 +5095,7 @@ void main() {
       for (const effect of activeEffects.splice(0)) effect.cancel();
       if (shadows) { shadows.remove(); shadows = null; }
       if (brackets) brackets.style.removeProperty('opacity');
+      if (callout) callout.style.removeProperty('opacity');
       for (const group of pilot) group.style.removeProperty('transform');
       for (const {node,property} of linkedPaint) node.style[property] = '';
       state = 'settled';
@@ -5124,25 +5135,42 @@ void main() {
       };
       const frame = (offset,x,y,easing='ease-in-out') => ({offset,transform:translate(x,y),easing});
       for (const {node,property,start,end} of linkedPaint) {
-        animate(node, [{offset:0,[property]:start},{offset:.14,[property]:start,easing:'ease-in-out'},{offset:.47,[property]:end},{offset:1,[property]:end}]);
+        animate(node, [
+          {offset:0, [property]:start},
+          {offset:.14, [property]:start, easing:'ease-in-out'},
+          {offset:.25, [property]:end},
+          {offset:1, [property]:end}
+        ]);
       }
+      const extraction = 'cubic-bezier(.37,0,.25,1)';
+      const landing = 'cubic-bezier(.4,0,.33,1)';
       animate(shadows, [
-        {offset:0,opacity:0,transform:translate(closeGap,0)},
-        {offset:.23,opacity:0,transform:translate(closeGap,0),easing:'ease-in-out'},
-        {offset:.49,opacity:.64,transform:translate(closeGap*.89+4,4.6),easing:'ease-in-out'},
-        {offset:.78,opacity:.44,transform:translate(3.5,3.7),easing:'ease-in-out'},
-        {offset:.97,opacity:0,transform:translate(0,0)},
-        {offset:1,opacity:0,transform:translate(0,0)}
+        {offset:0, opacity:0, transform:translate(closeGap,0)},
+        {offset:.23, opacity:0, transform:translate(closeGap,0), easing:extraction},
+        {offset:.46, opacity:.74, transform:translate(restX+9,7)},
+        {offset:.75, opacity:.74, transform:translate(restX+9,7), easing:landing},
+        {offset:.93, opacity:0, transform:translate(restX,0)},
+        {offset:1, opacity:0, transform:translate(restX,0)}
       ]);
-      if (brackets) animate(brackets, [{offset:0,opacity:0},{offset:.77,opacity:0},{offset:1,opacity:1,easing:'ease-out'}]);
+      // The label stays attached to the raised pair and remains legible after landing.
+      if (callout) animate(callout, [
+        {offset:0, opacity:0, transform:translate(0,lift)},
+        {offset:.40, opacity:0, transform:translate(0,lift), easing:'ease-out'},
+        {offset:.47, opacity:1, transform:translate(0,lift)},
+        {offset:.75, opacity:1, transform:translate(0,lift), easing:landing},
+        {offset:.93, opacity:1, transform:translate(0,0)},
+        {offset:1, opacity:1, transform:translate(0,0)}
+      ]);
+      if (brackets) animate(brackets, [
+        {offset:0, opacity:0}, {offset:.87, opacity:0, easing:'ease-out'},
+        {offset:.97, opacity:1}, {offset:1, opacity:1}
+      ]);
       let finalEffect;
-      for (let index=0;index<pilot.length;index++) {
-        const lag=index*.018;
-        finalEffect=animate(pilot[index], [
-          frame(0,closeGap,0), frame(.22+lag,closeGap,0,'cubic-bezier(.30,.04,.18,1)'),
-          frame(.49+lag,closeGap*.87,-16.5,'cubic-bezier(.41,0,.12,1)'),
-          frame(.79+lag,0,-11.0,'cubic-bezier(.43,.02,.45,.96)'),
-          frame(.965+lag,0,0), frame(1,0,0)
+      for (const group of pilot) {
+        finalEffect=animate(group, [
+          frame(0,closeGap,0), frame(.23,closeGap,0,extraction),
+          frame(.46,restX,lift), frame(.75,restX,lift,landing),
+          frame(.93,restX,0), frame(1,restX,0)
         ]);
       }
       finalEffect.finished.then(() => { if (generation===id) settle(); }, () => {});
